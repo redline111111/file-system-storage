@@ -1,0 +1,43 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model File {
+  id     String @id @default(uuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  originalName String
+  mimeType     String
+  size         Int
+  path         String
+  status       FileStatus @default(UPLOADING)
+
+  createdAt DateTime @default(now())
+}
+
+model User {
+  id        String   @id @default(uuid())
+  login     String   @unique
+  password  String
+  role      Role     @default(USER)
+  createdAt DateTime @default(now())
+
+  files File[]
+}
+
+enum Role {
+  USER
+  VIP
+  ADMIN
+}
+
+enum FileStatus {
+  UPLOADING
+  READY
+  FAILED
+}
